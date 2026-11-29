@@ -40,7 +40,7 @@ namespace CSharpPracticeRPG
             return Math.Max(0, this.atkPower - target.defense/2);
         }
 
-    } //TODO: Make a run battle function
+    } 
     public class Enemy :NPC
     {
         public Enemy(string name, int atkPower, int hp, int defense) : base(name, atkPower, hp, defense)
@@ -102,6 +102,42 @@ namespace CSharpPracticeRPG
                 Console.WriteLine(i.name);
             }
         }
+    }
+    public class StatSheet
+    {
+        public Dictionary<string, int> stats = new Dictionary<string, int>();
+        //We dont need Constructor because we already declared that dictionary. 
+
+        public void AddStatField(string statName, int value) => stats.Add(statName, value);
+        public void PrintStat() //Remember, methods in Class can view everything including that dict, so no need for passing a para
+        {
+            foreach(KeyValuePair<string, int> stat in stats)
+            {
+                Console.WriteLine($"{stat.Key}: {stat.Value}"); //Remember accesing the element, not the whole dict
+            }
+        }
+        public void UpdateStat(string statName, int value)
+        {
+            stats[statName] = value;
+            Console.WriteLine($"Updated {statName} to {value}");
+        }
+        public int StatLookup(string statName)
+        {
+            int value;
+            bool isInStatSheet = stats.TryGetValue(statName, out value);
+            if(isInStatSheet)
+            {
+                Console.WriteLine($"{statName} exists with value {value}");
+                return value;
+            }
+            else
+            {
+                Console.WriteLine($"Stat \"{statName}\" not found");
+                return -1; //This is bad if the stat can go beyond -1!
+            }
+   
+        }
+
     }
     internal class Program
     {
@@ -186,9 +222,10 @@ namespace CSharpPracticeRPG
 
             }
         }
+
         static void Main(string[] args) 
         {
-            Playable player = new Playable("Lorem Ipsum", 150, 500, 20);
+            /*Playable player = new Playable("Lorem Ipsum", 150, 500, 20);
             Enemy slime = new Enemy("Suspicious Slime", 90, 1000, 15);
             //RunBattle(player, slime);
             Inventory playerInventory = new Inventory(60); //Magic capacity number to test
@@ -198,7 +235,15 @@ namespace CSharpPracticeRPG
             playerInventory.AddItem(potion, 2);
             playerInventory.ReadList();
             playerInventory.RemoveItem("Potion");
-            playerInventory.ReadList();
+            playerInventory.ReadList();*/
+
+            StatSheet statSheet = new StatSheet();
+            statSheet.AddStatField("HP", 400);
+            statSheet.AddStatField("Defense", 190);
+            statSheet.AddStatField("Aggro", 0);
+            statSheet.PrintStat();
+            statSheet.UpdateStat("HP", 600);
+            statSheet.StatLookup("DR");
 
         }
     }
