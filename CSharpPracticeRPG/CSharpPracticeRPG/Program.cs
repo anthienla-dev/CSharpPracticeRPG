@@ -60,12 +60,12 @@ namespace CSharpPracticeRPG
 
 
     }
-    public class Inventory //Because Inventory manages stuffs and is important
+    public class ListInventory //Because Inventory manages stuffs and is important
     {
         public List<Item> inventory;
         public int MaxCapacity;
         
-        public Inventory(int capacity) //Inventory already exists in the Class and should not be edited, so dont put it as Para
+        public ListInventory(int capacity) //Inventory already exists in the Class and should not be edited, so dont put it as Para
         {
             this.MaxCapacity = capacity;
             this.inventory = new List<Item>(); //TODO: continue the exercise
@@ -100,6 +100,30 @@ namespace CSharpPracticeRPG
             foreach(Item i in inventory)
             {
                 Console.WriteLine(i.name);
+            }
+        }
+    }
+    public class Inventory
+    {
+        public Dictionary<string, int> inventory = new(); //Dict key should be primitive so it can be easier to compare and do logical stuffs with it, not a custom obj
+
+        public void AddItem(string item, int amount)
+        {
+            bool isInInventory = inventory.TryGetValue(item, out int amountItem); //This is to out the amount
+            if(isInInventory)
+            {
+                inventory[item] = inventory[item] + amount;
+            }
+            else
+            {
+                inventory.Add(item, amount);
+            }
+        }
+        public void PrintItem()
+        {
+            foreach(KeyValuePair<string, int> item in inventory)
+            {
+                Console.WriteLine($"{item.Key}: x{item.Value}");
             }
         }
     }
