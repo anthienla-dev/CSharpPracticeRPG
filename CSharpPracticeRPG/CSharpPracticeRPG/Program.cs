@@ -8,11 +8,24 @@ namespace CSharpPracticeRPG
     {
         public string name;
         public int atkPower;
-        public int hp;
+        public int maxHp;
+        private int _hp;
+        public int hp
+        {
+            get
+            {
+                return _hp;
+            }
+            set
+            {
+                _hp = Math.Clamp(value, 0, maxHp); //Magic number, only for test
+            }
+        }
         public int defense;
 
-        public NPC(string name, int atkPower, int hp, int defense)
+        public NPC(string name, int atkPower, int hp, int defense, int maxHp)
         {
+            this.maxHp = maxHp; //You initialize this first because the get-setter for hp depends on it
             this.name = name;
             this.atkPower = atkPower;
             this.hp = hp;
@@ -32,7 +45,7 @@ namespace CSharpPracticeRPG
     }
     public class Playable : NPC
     {
-        public Playable(string name, int atkPower, int hp, int defense) : base(name, atkPower, hp, defense) //This is a CONSTRUCTOR that inherits from parent constructor!
+        public Playable(string name, int atkPower, int hp, int defense, int maxHp) : base(name, atkPower, hp, defense, maxHp) //This is a CONSTRUCTOR that inherits from parent constructor!
         { //The innards of this constructor is inherited from Parent
         }
         public override int CalculateDamage(NPC target) //Change the calc 
@@ -43,7 +56,7 @@ namespace CSharpPracticeRPG
     } 
     public class Enemy :NPC
     {
-        public Enemy(string name, int atkPower, int hp, int defense) : base(name, atkPower, hp, defense)
+        public Enemy(string name, int atkPower, int hp, int defense, int maxHp) : base(name, atkPower, hp, defense,maxHp)
         {
         }
     }
@@ -60,7 +73,7 @@ namespace CSharpPracticeRPG
 
 
     }
-    public class ListInventory //Because Inventory manages stuffs and is important
+    /*public class ListInventory //Because Inventory manages stuffs and is important
     {
         public List<Item> inventory;
         public int MaxCapacity;
@@ -102,7 +115,7 @@ namespace CSharpPracticeRPG
                 Console.WriteLine(i.name);
             }
         }
-    }
+    }*/
     public class Inventory
     {
         public Dictionary<string, int> inventory = new(); //Dict key should be primitive so it can be easier to compare and do logical stuffs with it, not a custom obj
@@ -211,6 +224,14 @@ namespace CSharpPracticeRPG
             int remainingHealth = Math.Max(0, health-damageTaken); //Shortcut for If check
             return remainingHealth;
         }
+        public static bool IsValidAction(string choice)
+        {
+            if (choice == "a" || choice == "h")
+            {
+                return true; //Fuck my uni's """"flag"""" method. 
+            }
+            return false; //I LOVE RETURN I LOVE RETURN 
+        }
         public static void RunBattle(Playable player, Enemy enemy)
         {
             int roundCount = 1;
@@ -219,6 +240,10 @@ namespace CSharpPracticeRPG
                 Console.WriteLine($"Round {roundCount}");
                 Console.WriteLine("Choose your action, h= heal, a = attack:  ");
                 string choice = Console.ReadLine().ToLower() ; //This is a flawed decision, but enough for a beginner
+                if (!IsValidAction(choice))
+                {
+                    continue; //Go back to the start of the loop.
+                }
                 if(choice == "h")
                 {
                     player.HealHp(250, 500);
