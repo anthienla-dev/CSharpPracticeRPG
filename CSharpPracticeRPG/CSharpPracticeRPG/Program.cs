@@ -6,68 +6,62 @@ namespace CSharpPracticeRPG
 {
     public class NPC //Catch-all class for Inheritance
     {
-        public string name;
-        public int atkPower;
-        public int maxHp;
-        private int _hp;
-        public int hp
+        public string Name { get; private set; } //Pascal case for Encapsulated vars. Use Ctrl+ H to find and replace
+        public int AtkPower { get; private set; }
+        public int MaxHP { get; private set; }
+        private int _hp; //WE MANUALLY ENCAP HP BECAUSE IT HAS RULES FOR CLAMPING
+        public int Hp
         {
-            get
-            {
-                return _hp;
-            }
-            set
-            {
-                _hp = Math.Clamp(value, 0, maxHp); //Magic number, only for test
-            }
+            get { return _hp; }
+            set { _hp = Math.Clamp(value, 0, MaxHP);  }
         }
-        public int defense;
+        public int Defense { get; private set; }
 
-        public NPC(string name, int atkPower, int hp, int defense, int maxHp)
+        public NPC(string Name, int AtkPower, int Hp, int Defense, int MaxHP)
         {
-            this.maxHp = maxHp; //You initialize this first because the get-setter for hp depends on it
-            this.name = name;
-            this.atkPower = atkPower;
-            this.hp = hp;
-            this.defense = defense;
+            this.MaxHP = MaxHP; //You initialize this first because the get-setter is depe
+            this.Name = Name;
+            this.AtkPower = AtkPower;
+            this.Hp = Hp;
+            this.Defense = Defense;
         }
-        public virtual void TakeDamage(int dmgAmount) => this.hp = Math.Max(0, this.hp - dmgAmount);
-        public virtual void HealHp(int healAmount, int maxHP) => this.hp = Math.Min(maxHP, this.hp + healAmount);
+        public virtual void TakeDamage(int dmgAmount) => this.Hp -=dmgAmount;
+        public virtual void HealHp(int healAmount, int MaxHP) => this.Hp +=healAmount;
         public virtual int CalculateDamage(NPC target)
         {
-            return this.atkPower - target.defense;
+            return this.AtkPower - target.Defense;
         }
         public virtual void Attack(NPC target)
         {
             int damageDealt = CalculateDamage(target);
-            target.hp = Math.Max(0, target.hp - damageDealt);
+            target.Hp -= damageDealt;
         }
     }
     public class Playable : NPC
     {
-        public Playable(string name, int atkPower, int hp, int defense, int maxHp) : base(name, atkPower, hp, defense, maxHp) //This is a CONSTRUCTOR that inherits from parent constructor!
+        public Playable(string Name, int AtkPower, int Hp, int Defense, int MaxHP) : base(Name, AtkPower, Hp, Defense, MaxHP) //This is a CONSTRUCTOR that inherits from parent constructor!
         { //The innards of this constructor is inherited from Parent
         }
         public override int CalculateDamage(NPC target) //Change the calc 
         {
-            return Math.Max(0, this.atkPower - target.defense/2);
+            return Math.Max(0, this.AtkPower - target.Defense/2);
         }
 
     } 
     public class Enemy :NPC
     {
-        public Enemy(string name, int atkPower, int hp, int defense, int maxHp) : base(name, atkPower, hp, defense,maxHp)
+        public Enemy(string Name, int AtkPower, int Hp, int Defense, int MaxHP) : base(Name, AtkPower, Hp, Defense,MaxHP)
         {
         }
     }
     public class Item
     {
-        public string name;
+        public string Name;
         public int amount;
 
-        public Item(string name, int amount)
+        public Item(string Name, int amount)
         {
-            this.name = name;
+            this.Name = Name;
             this.amount = amount;
         }
 
@@ -96,14 +90,14 @@ namespace CSharpPracticeRPG
             Item foundObject = null;
             foreach(Item item in inventory)
             {
-                if(itemName == item.name)
+                if(itemName == item.Name)
                 {
                     foundObject = item;
                 }
             }
             return foundObject;
         }
-        public void RemoveItem(string itemName) //Search by item name!
+        public void RemoveItem(string itemName) //Search by item Name!
         {
             Item foundObject = findItem(itemName);
             inventory.Remove(foundObject);
@@ -112,7 +106,7 @@ namespace CSharpPracticeRPG
         {
             foreach(Item i in inventory)
             {
-                Console.WriteLine(i.name);
+                Console.WriteLine(i.Name);
             }
         }
     }*/
@@ -204,10 +198,10 @@ namespace CSharpPracticeRPG
             }
             return isCrit;
         }
-        public static int Attack (int defense, int attackPower, int critChance) //Damage dealt
+        public static int Attack (int Defense, int attackPower, int critChance) //Damage dealt
         {
             int attack;
-            attack = attackPower - defense;
+            attack = attackPower - Defense;
             if (attack < 0)
             {
                 attack = 1;
@@ -235,11 +229,11 @@ namespace CSharpPracticeRPG
         public static void RunBattle(Playable player, Enemy enemy)
         {
             int roundCount = 1;
-            while(player.hp > 0 && enemy.hp >0)
+            while(player.Hp > 0 && enemy.Hp >0)
             {
                 Console.WriteLine($"Round {roundCount}");
                 Console.WriteLine("Choose your action, h= heal, a = attack:  ");
-                string choice = Console.ReadLine().ToLower() ; //This is a flawed decision, but enough for a beginner
+                string choice = Console.ReadLine().ToLower(); //This is a flawed decision, but enough for a beginner
                 if (!IsValidAction(choice))
                 {
                     continue; //Go back to the start of the loop.
@@ -247,13 +241,13 @@ namespace CSharpPracticeRPG
                 if(choice == "h")
                 {
                     player.HealHp(250, 500);
-                    Console.WriteLine($"You healed 250HP, your current HP is {player.hp}");
+                    Console.WriteLine($"You healed 250HP, your current Hp is {player.Hp}");
                 }
                 if(choice == "a")
                 {
                     player.Attack(enemy);
-                    Console.WriteLine($"You attacked for {player.CalculateDamage(enemy)} DMG. The enemy's HP is currently {enemy.hp} HP");
-                    if (enemy.hp <= 0)
+                    Console.WriteLine($"You attacked for {player.CalculateDamage(enemy)} DMG. The enemy's Hp is currently {enemy.Hp} Hp");
+                    if (enemy.Hp <= 0)
                     {
                         Console.WriteLine("You won!");
                         break;
@@ -261,8 +255,8 @@ namespace CSharpPracticeRPG
 
                 }
                 enemy.Attack(player);
-                Console.WriteLine($"The enemy attacked for {enemy.CalculateDamage(player)} DMG. Your HP is currently {player.hp}");
-                if (player.hp <= 0)
+                Console.WriteLine($"The enemy attacked for {enemy.CalculateDamage(player)} DMG. Your Hp is currently {player.Hp}");
+                if (player.Hp <= 0)
                 {
                     Console.WriteLine("You lose!");
                     break;
@@ -287,11 +281,11 @@ namespace CSharpPracticeRPG
             playerInventory.ReadList();*/
 
             StatSheet statSheet = new StatSheet();
-            statSheet.AddStatField("HP", 400);
+            statSheet.AddStatField("Hp", 400);
             statSheet.AddStatField("Defense", 190);
             statSheet.AddStatField("Aggro", 0);
             statSheet.PrintStat();
-            statSheet.UpdateStat("HP", 600);
+            statSheet.UpdateStat("Hp", 600);
             statSheet.StatLookup("DR");
 
         }
