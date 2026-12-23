@@ -54,6 +54,26 @@ namespace CSharpPracticeRPG
         {
         }
     }
+    public class Slime : Enemy
+    {
+        public Slime (string Name, int MaxHP, int AtkPower, int Defense) :base (Name, AtkPower,MaxHP,Defense,MaxHP) //You let the Hp field be MaxHP, and hide the Hp field when you make a slime
+        {
+        }
+    }
+    public class Construct: Enemy
+    {
+        public Construct (string Name, int MaxHP, int AtkPower) : base(Name, AtkPower, MaxHP, 30,MaxHP) //30 is Magic number
+        {
+
+        }
+    }
+    public class Invincibles : Enemy
+    {
+        public Invincibles(string Name) : base(Name, 9999999, 9999999, 9999999, 9999999)
+        {
+
+        }
+    }
     public class Item
     {
         public string Name;
@@ -281,6 +301,7 @@ namespace CSharpPracticeRPG
             playerInventory.ReadList();*/
 
             StatSheet statSheet = new StatSheet();
+            Invincibles dungeonGuardian = new Invincibles("dungeonGuardian");
             statSheet.AddStatField("Hp", 400);
             statSheet.AddStatField("Defense", 190);
             statSheet.AddStatField("Aggro", 0);
